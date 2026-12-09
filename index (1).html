@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кинотеатр — каталог</title>
+<style>
+:root {
+  color-scheme: light;
+  --nav: #131921;
+  --nav-2: #232f3e;
+  --bg: #eaeded;
+  --card: #ffffff;
+  --text: #0f1111;
+  --muted: #565959;
+  --line: #d5d9d9;
+  --search-btn: #febd69;
+  --btn: #ffd814;
+  --btn-line: #fcd200;
+  --star: #ffa41c;
+  --link: #007185;
+  --link-hover: #c7511f;
+  --bad: #b12704;
+  --ok: #067d62;
+  --focus: #e77600;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 Arial, "Helvetica Neue", Helvetica, sans-serif;
+  padding-bottom: 32px;
+}
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+h1, h2, h3 { margin: 0; font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(1.4rem, 3.4vw, 2rem); line-height: 1.2; color: #fff; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--link-hover); text-decoration: underline; }
+.inner {
+  max-width: 1280px; margin: 0 auto; min-width: 0;
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+input[type="text"], input[type="search"], input[type="email"], input[type="password"],
+input[type="number"], select, textarea {
+  background: #fff; border: 1px solid #a6a6a6; border-radius: 8px; padding: 8px 10px;
+  min-width: 0; width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(228,121,17,.25); outline: none; }
+[aria-invalid="true"] { border-color: var(--bad) !important; }
+textarea { min-height: 96px; resize: vertical; }
+.btn-yellow, .btn-white, .link-btn {
+  display: inline-block; cursor: pointer; border-radius: 8px; padding: 8px 14px;
+  font-weight: 600; text-align: center;
+}
+.btn-yellow { background: var(--btn); border: 1px solid var(--btn-line); color: var(--text); }
+.btn-yellow:hover { background: #f7ca00; }
+.btn-white { background: #fff; border: 1px solid #adb1b8; color: var(--text); }
+.btn-white:hover { background: #f7fafa; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--link); font-weight: 400; }
+.link-btn:hover { color: var(--link-hover); text-decoration: underline; }
+.danger { color: var(--bad) !important; }
+button:disabled { opacity: .5; cursor: default; }
+
+/* верхняя панель */
+.topbar { background: var(--nav); color: #fff; }
+.topbar .inner { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-block: 10px; }
+.brand { color: #fff; font-size: 1.25rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.brand:hover { color: #fff; text-decoration: none; }
+.brand span { color: var(--search-btn); }
+.search { flex: 1 1 260px; display: flex; min-width: 0; height: 40px; border-radius: 8px; overflow: hidden; }
+.search input { flex: 1; border: 0; border-radius: 0; height: 100%; }
+.search button { border: 0; background: var(--search-btn); color: var(--text); padding: 0 16px; font-weight: 600; cursor: pointer; }
+.search button:hover { background: #f3a847; }
+.acct { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.acct .link-btn { color: #fff; font-weight: 700; }
+.acct .link-btn:hover { color: var(--search-btn); }
+.acct .hello { font-size: 13px; color: #ddd; }
+.acct[data-state="guest"] .hello, .acct[data-state="guest"] #logout, .acct[data-state="guest"] #open-profile { display: none; }
+.acct[data-state="user"] #open-login { display: none; }
+
+/* полоса разделов */
+.subnav { background: var(--nav-2); color: #fff; }
+.subnav .inner { display: flex; gap: 6px; overflow-x: auto; padding-block: 6px; }
+.subnav button { background: none; border: 1px solid transparent; color: #fff; padding: 6px 10px; border-radius: 4px; white-space: nowrap; cursor: pointer; }
+.subnav button:hover { border-color: #fff; }
+.subnav .promo { margin-left: auto; color: var(--search-btn); font-weight: 700; padding: 6px 10px; white-space: nowrap; }
+
+/* баннер */
+.hero { background: linear-gradient(90deg, #1f2d3d 0%, #3a4f66 100%); color: #fff; }
+.hero .inner { padding-block: 36px 40px; display: grid; gap: 12px; justify-items: start; }
+.hero .eyebrow { color: var(--search-btn); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+.hero p.lead { max-width: 56ch; color: #e3e6e8; font-size: 15px; }
+
+/* блоки */
+.main { display: grid; gap: 24px; padding-top: 20px; }
+.block { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+.block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.rail-nav { display: flex; gap: 8px; }
+.rail-nav button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #adb1b8; background: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; min-width: 0; }
+.rail > .card { flex: 0 0 210px; scroll-snap-align: start; }
+
+/* каталог */
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: start; }
+.facets { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.facets h3 { font-size: 14px; }
+.facet-list { display: grid; gap: 6px; }
+.facet-list label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.facets hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
+.results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sort { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.sort select { width: auto; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.empty { color: var(--muted); grid-column: 1 / -1; padding: 24px 0; }
+#global-status { color: var(--ok); font-weight: 600; min-height: 1.4em; }
+
+/* карточка */
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; min-width: 0; gap: 8px; transition: box-shadow .15s; }
+.card:hover { box-shadow: 0 2px 8px rgba(15,17,17,.15); }
+.poster { aspect-ratio: 2 / 3; max-width: 100%; border-radius: 4px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(160deg, hsl(var(--h, 210) 45% 42%), hsl(var(--h, 210) 55% 16%)); color: #fff; }
+.poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.poster span { font: 700 44px/1 Georgia, "Times New Roman", serif; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.card-title { font-size: 15px; line-height: 1.3; }
+.stars { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.stars .s { color: var(--star); letter-spacing: 1px; font-size: 15px; }
+.stars .n { color: var(--link); }
+.card .meta, .card .actors { font-size: 12px; color: var(--muted); }
+.card .desc { font-size: 13px; }
+.tag { display: inline-block; font-size: 11px; background: #f0f2f2; border-radius: 4px; padding: 1px 6px; margin: 0 4px 4px 0; }
+.card-actions { margin-top: auto; display: grid; gap: 8px; }
+.card-actions .btn-yellow, .card-actions .btn-white { width: 100%; }
+
+/* формы и блоки под каталогом */
+.two { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.form { display: grid; gap: 14px; min-width: 0; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field > label { font-weight: 600; }
+.err { color: var(--bad); font-size: 12px; }
+.err:empty { display: none; }
+.status { color: var(--muted); min-height: 1.4em; }
+.reviews { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.reviews li { border-bottom: 1px solid var(--line); padding-bottom: 10px; overflow-wrap: anywhere; min-width: 0; }
+.reviews .head { color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 4px; }
+.note { color: var(--muted); font-size: 13px; }
+.radios { display: flex; flex-wrap: wrap; gap: 8px; }
+.radios label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #adb1b8; border-radius: 8px; padding: 8px 12px; cursor: pointer; background: #fff; }
+.radios label:has(input:checked) { border: 2px solid var(--focus); padding: 7px 11px; }
+.price { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.price small { font-size: 14px; font-weight: 400; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* диалоги */
+dialog { border: 0; border-radius: 10px; padding: 0; width: min(440px, calc(100vw - 32px)); color: var(--text); background: #fff; }
+dialog::backdrop { background: rgba(15,17,17,.55); }
+.dlg-head { padding: 18px 22px 0; display: flex; justify-content: space-between; align-items: center; }
+.dlg-body { padding: 14px 22px 22px; display: grid; gap: 14px; }
+.tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.tabs button { flex: 1 1 auto; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 6px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--focus); }
+.close { background: none; border: 0; font-size: 24px; line-height: 1; cursor: pointer; color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.check input { margin-top: 3px; }
+
+/* админ-панель */
+#admin { width: min(1080px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; }
+.apanel { display: grid; gap: 16px; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table th, .admin-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.admin-table th { background: #f0f2f2; font-weight: 700; }
+.stat-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 4px; background: #fff; }
+.stat span { color: var(--muted); font-size: 13px; }
+.stat strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+
+.footer { background: var(--nav-2); color: #ddd; margin-top: 28px; padding-block: 18px; text-align: center; font-size: 12px; }
+
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+  .subnav .promo { display: none; }
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="#top">Кинотеатр<span>.</span></a>
+    <form class="search" id="search-form" role="search">
+      <label class="sr-only" for="search">Поиск фильмов и актёров</label>
+      <input id="search" type="search" placeholder="Поиск фильмов и актёров" autocomplete="off">
+      <button type="submit">Найти</button>
+    </form>
+    <div class="acct" id="acct" data-state="guest">
+      <span class="hello" id="hello"></span>
+      <button class="link-btn" id="open-login" type="button">Войти или зарегистрироваться</button>
+      <button class="link-btn" id="open-profile" type="button">Профиль</button>
+      <button class="link-btn" id="logout" type="button">Выйти</button>
+    </div>
+  </div>
+</header>
+
+<nav class="subnav" aria-label="Разделы">
+  <div class="inner" id="genre-links"></div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="inner">
+    <p class="eyebrow">Новинки недели</p>
+    <h1>Каталог фильмов с отзывами зрителей и выгодной подпиской</h1>
+    <p class="lead">Ищите по жанру и актёрам, сортируйте по рейтингу и сразу смотрите фильмы.</p>
+    <a class="btn-yellow" href="#catalog">Перейти в каталог</a>
+  </div>
+</section>
+
+<main class="inner main">
+
+  <section class="block" aria-labelledby="rec-title">
+    <div class="block-head">
+      <h2 id="rec-title">Рекомендуем</h2>
+      <div class="rail-nav">
+        <button type="button" id="rail-prev" aria-label="Прокрутить назад">‹</button>
+        <button type="button" id="rail-next" aria-label="Прокрутить вперёд">›</button>
+      </div>
+    </div>
+    <div class="rail" id="rail"></div>
+  </section>
+
+  <div class="layout" id="catalog">
+    <aside class="facets" aria-label="Фильтры каталога">
+      <h3>Жанр</h3>
+      <div class="facet-list" id="genre-facets"></div>
+      <hr>
+      <h3>Рейтинг</h3>
+      <div class="facet-list" role="radiogroup" aria-label="Минимальный рейтинг">
+        <label><input type="radio" name="minrating" value="0" checked> Любой</label>
+        <label><input type="radio" name="minrating" value="3"> От 3 из 5</label>
+        <label><input type="radio" name="minrating" value="4"> От 4 из 5</label>
+      </div>
+      <hr>
+      <button class="link-btn" type="button" id="reset-filters">Сбросить фильтры</button>
+    </aside>
+
+    <div>
+      <div class="results-head">
+        <p class="count" id="count" role="status" aria-live="polite"></p>
+        <label class="sort">Сортировка
+          <select id="sort">
+            <option value="desc">По рейтингу: сначала высокий</option>
+            <option value="asc">По рейтингу: сначала низкий</option>
+            <option value="title">По названию</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <p id="global-status" role="status" aria-live="polite"></p>
+
+  <div class="two">
+    <section class="block" aria-labelledby="review-title">
+      <h2 id="review-title">Оставить отзыв</h2>
+      <form class="form" id="review-form" novalidate style="margin-top:12px">
+        <div class="field">
+          <label for="review-film">Фильм</label>
+          <select id="review-film"></select>
+          <span class="err" id="e-review-film"></span>
+        </div>
+        <div class="field">
+          <label for="review-rating">Оценка от 1 до 5</label>
+          <input id="review-rating" type="number" min="1" max="5" step="1" inputmode="numeric">
+          <span class="err" id="e-review-rating"></span>
+        </div>
+        <div class="field">
+          <label for="review-text">Текст отзыва (не короче 10 символов)</label>
+          <textarea id="review-text"></textarea>
+          <span class="err" id="e-review-text"></span>
+        </div>
+        <div><button class="btn-yellow" type="submit">Отправить отзыв</button></div>
+        <p class="status" id="review-status" role="status" aria-live="polite"></p>
+      </form>
+      <h3 style="margin-top:18px">Последние отзывы</h3>
+      <ul class="reviews" id="reviews" style="margin-top:10px"></ul>
+    </section>
+
+    <section class="block" aria-labelledby="sub-title">
+      <h2 id="sub-title">Подписка</h2>
+      <div class="form" style="margin-top:12px">
+        <fieldset style="border:0;padding:0;margin:0;min-width:0">
+          <legend class="sr-only">Период подписки</legend>
+          <div class="radios">
+            <label><input type="radio" name="period" value="month" checked> 1 месяц</label>
+            <label><input type="radio" name="period" value="year"> 1 год</label>
+          </div>
+        </fieldset>
+        <div>
+          <div class="price" id="sub-total" aria-live="polite">Бесплатно</div>
+          <p class="note" id="sub-detail"></p>
+        </div>
+        <p class="note">Подписка бесплатная, оплата не нужна. Она действует выбранный срок, а отменить её можно в профиле.</p>
+        <div><button class="btn-yellow" type="button" id="subscribe">Подтвердить подписку бесплатно</button></div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<footer class="footer"><p>Кинотеатр. Учебный проект: каталог, отзывы и подписка.</p></footer>
+
+<dialog id="auth" aria-labelledby="auth-title">
+  <div class="dlg-head">
+    <h2 id="auth-title">Вход в аккаунт</h2>
+    <button class="close" type="button" id="auth-close" aria-label="Закрыть">×</button>
+  </div>
+  <div class="dlg-body">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="form-login" data-tab="login">Войти</button>
+      <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="form-register" data-tab="register">Регистрация</button>
+    </div>
+
+    <form class="form" id="form-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+      <div class="field">
+        <label for="l-email">Email</label>
+        <input id="l-email" type="email" autocomplete="email">
+        <span class="err" id="e-l-email"></span>
+      </div>
+      <div class="field">
+        <label for="l-password">Пароль</label>
+        <input id="l-password" type="password" autocomplete="current-password">
+        <span class="err" id="e-l-password"></span>
+      </div>
+      <span class="err" id="e-l-form"></span>
+      <button class="btn-yellow" type="submit">Войти</button>
+    </form>
+
+    <form class="form" id="form-register" role="tabpanel" aria-labelledby="tab-register" novalidate hidden>
+      <div class="field">
+        <label for="r-name">Имя</label>
+        <input id="r-name" type="text" autocomplete="given-name">
+        <span class="err" id="e-r-name"></span>
+      </div>
+      <div class="field">
+        <label for="r-email">Email</label>
+        <input id="r-email" type="email" autocomplete="email">
+        <span class="err" id="e-r-email"></span>
+      </div>
+      <div class="field">
+        <label for="r-password">Пароль (не менее 8 символов, буквы и цифры)</label>
+        <input id="r-password" type="password" autocomplete="new-password">
+        <span class="err" id="e-r-password"></span>
+      </div>
+      <div class="field">
+        <label for="r-password2">Повторите пароль</label>
+        <input id="r-password2" type="password" autocomplete="new-password">
+        <span class="err" id="e-r-password2"></span>
+      </div>
+      <div>
+        <label class="check"><input id="r-agree" type="checkbox"> <span>Я согласен с условиями использования и обработкой персональных данных</span></label>
+        <span class="err" id="e-r-agree"></span>
+      </div>
+      <span class="err" id="e-r-form"></span>
+      <button class="btn-yellow" type="submit">Создать аккаунт</button>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="profile" aria-labelledby="profile-title">
+  <div class="dlg-head">
+    <h2 id="profile-title">Профиль</h2>
+    <button class="close" type="button" id="profile-close" aria-label="Закрыть">×</button>
+  </div>
+  <div class="dlg-body">
+    <form class="form" id="name-form" novalidate>
+      <div class="field">
+        <label for="p-name">Имя</label>
+        <input id="p-name" type="text">
+        <span class="err" id="e-p-name"></span>
+      </div>
+      <div><button class="btn-yellow" type="submit">Сохранить имя</button></div>
+      <p class="status" id="name-status" role="status" aria-live="polite"></p>
+    </form>
+    <h3>Подписка</h3>
+    <div class="form" id="profile-sub"></div>
+    <p class="status" id="sub-msg" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<dialog id="admin" aria-labelledby="admin-title">
+  <div class="dlg-head">
+    <h2 id="admin-title">Админ-панель</h2>
+    <button class="close" type="button" id="admin-close" aria-label="Закрыть">×</button>
+  </div>
+  <div class="dlg-body">
+    <p class="status" id="admin-denied" hidden>Вход в админ-панель только для администраторов. Роль назначается в таблице profiles в Supabase: поле role = admin.</p>
+    <div class="form" id="admin-body" hidden>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-atab="films" aria-selected="true">Фильмы</button>
+        <button type="button" role="tab" data-atab="reviews" aria-selected="false">Отзывы</button>
+        <button type="button" role="tab" data-atab="users" aria-selected="false">Пользователи</button>
+        <button type="button" role="tab" data-atab="stats" aria-selected="false">Статистика</button>
+      </div>
+      <p class="status" id="admin-status" role="status" aria-live="polite"></p>
+      <input type="file" id="cover-input" accept="image/*" hidden>
+
+      <div class="apanel" id="apanel-films">
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Название</th><th>Год</th><th>Жанры</th><th>Рейтинг</th><th>Оценок</th><th><span class="sr-only">Действия</span></th></tr></thead>
+            <tbody id="admin-films"></tbody>
+          </table>
+        </div>
+        <h3>Добавить фильм</h3>
+        <form class="form" id="film-form" novalidate>
+          <div class="field">
+            <label for="f-title">Название</label>
+            <input id="f-title" type="text">
+            <span class="err" id="e-f-title"></span>
+          </div>
+          <div class="field">
+            <label for="f-year">Год</label>
+            <input id="f-year" type="number" min="1900" max="2030" step="1" inputmode="numeric">
+            <span class="err" id="e-f-year"></span>
+          </div>
+          <div class="field">
+            <label for="f-genres">Жанры через запятую</label>
+            <input id="f-genres" type="text">
+            <span class="err" id="e-f-genres"></span>
+          </div>
+          <div class="field">
+            <label for="f-actors">Актёры через запятую (необязательно)</label>
+            <input id="f-actors" type="text">
+          </div>
+          <div class="field">
+            <label for="f-desc">Описание (не короче 10 символов)</label>
+            <textarea id="f-desc"></textarea>
+            <span class="err" id="e-f-desc"></span>
+          </div>
+          <div class="field">
+            <label for="f-cover">Обложка (необязательно, картинка)</label>
+            <input id="f-cover" type="file" accept="image/*">
+          </div>
+          <div><button class="btn-yellow" type="submit">Добавить фильм</button></div>
+        </form>
+      </div>
+
+      <div class="apanel" id="apanel-reviews" hidden>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Фильм</th><th>Оценка</th><th>Автор</th><th>Текст</th><th><span class="sr-only">Действия</span></th></tr></thead>
+            <tbody id="admin-reviews"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="apanel" id="apanel-users" hidden>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Имя</th><th>Роль</th><th>Регистрация</th></tr></thead>
+            <tbody id="admin-users"></tbody>
+          </table>
+        </div>
+        <p class="note">Удалять пользователей и менять им роль можно в Supabase: Authentication → Users и Table Editor → profiles.</p>
+      </div>
+
+      <div class="apanel" id="apanel-stats" hidden>
+        <div class="stat-grid" id="admin-stats"></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* ============================================================
+   НАСТРОЙКА SUPABASE
+   ============================================================ */
+const SUPABASE_URL = "https://kmudilkqxsolpwikqzst.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImttdWRpbGtxeHNvbHB3aWtxenN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MDY3MDUsImV4cCI6MjExMjM4MjcwNX0.qnK25rgYzkI_vQ6kdWtr3wVaBw0lO2c51nV2yxMfevg";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const state = { films: [], genres: [], reviews: [], user: null, profile: null, sub: null };
+let coverTargetId = null;
+let adminTab = "films";
+
+/* ============================================================
+   ВСПОМОГАТЕЛЬНОЕ
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtMoney = (n) => Number(n).toLocaleString("ru-RU") + " ₸";
+const fmtRating = (n) => Number(n).toFixed(1).replace(".", ",");
+const pluralRating = (n) => {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return "оценка";
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "оценки";
+  return "оценок";
+};
+const starsHtml = (r) => {
+  const full = Math.round(r);
+  return `<span class="s" aria-hidden="true">${"★".repeat(full)}${"☆".repeat(5 - full)}</span>`;
+};
+const isAdmin = () => !!(state.profile && state.profile.role === "admin");
+const displayName = () => (state.profile && state.profile.name) || (state.user && state.user.email) || "";
+
+function setFieldError(id, msg) {
+  const span = $("e-" + id);
+  if (span) span.textContent = msg || "";
+  const input = $(id);
+  if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
+}
+function clearErrors(ids) { ids.forEach((id) => setFieldError(id, "")); }
+function applyErrors(errors) { Object.entries(errors).forEach(([id, msg]) => setFieldError(id, msg)); }
+function setGlobalStatus(msg) { $("global-status").textContent = msg; }
+
+/* ============================================================
+   ДАННЫЕ ИЗ БАЗЫ
+   ============================================================ */
+async function loadCatalog() {
+  const [films, ratings, genres, reviews] = await Promise.all([
+    sb.from("films").select("id,title,year,description,poster_url,film_genres(genres(name)),film_actors(actors(full_name))").order("title"),
+    sb.from("film_ratings").select("film_id,rating,votes"),
+    sb.from("genres").select("name").order("name"),
+    sb.from("review_feed").select("id,film_id,rating,text,author,created_at").order("created_at", { ascending: false }).limit(20)
+  ]);
+  const failed = [films, ratings, genres, reviews].find((r) => r.error);
+  if (failed) throw new Error(failed.error.message);
+
+  const rmap = Object.fromEntries(ratings.data.map((r) => [r.film_id, r]));
+  state.films = films.data.map((f) => {
+    const r = rmap[f.id];
+    return {
+      id: f.id,
+      title: f.title,
+      year: f.year,
+      desc: f.description,
+      poster: f.poster_url,
+      genres: f.film_genres.map((x) => x.genres.name),
+      actors: f.film_actors.map((x) => x.actors.full_name),
+      rating: r ? Number(r.rating) : 0,
+      votes: r ? Number(r.votes) : 0,
+      hue: (f.id * 67) % 360
+    };
+  });
+  state.genres = genres.data.map((g) => g.name);
+  state.reviews = reviews.data;
+}
+
+async function refreshCatalog() {
+  try {
+    await loadCatalog();
+  } catch (err) {
+    setGlobalStatus("Не удалось загрузить данные: " + err.message);
+    return;
+  }
+  renderAll();
+  if ($("admin").open) renderAdminTab(adminTab);
+}
+
+/* ============================================================
+   ОТОБРАЖЕНИЕ КАТАЛОГА
+   ============================================================ */
+function cardHtml(f) {
+  const rated = f.votes > 0;
+  return `
+    <article class="card">
+      <div class="poster" style="--h:${f.hue}" aria-hidden="true">${f.poster
+        ? `<img src="${esc(f.poster)}" alt="">`
+        : `<span>${esc(f.title.charAt(0))}</span>`}</div>
+      <h3 class="card-title">${esc(f.title)}</h3>
+      <div class="stars">${rated
+        ? `${starsHtml(f.rating)}<span class="n">${fmtRating(f.rating)}</span><span>(${f.votes})</span>`
+        : `<span>Пока нет оценок</span>`}</div>
+      <div class="meta">${f.year} · ${f.genres.map((g) => `<span class="tag">${esc(g)}</span>`).join("")}</div>
+      <p class="desc">${esc(f.desc)}</p>
+      <p class="actors">В ролях: ${f.actors.map(esc).join(", ") || "не указано"}</p>
+      <div class="card-actions">
+        <button class="btn-yellow" type="button" data-watch="${f.id}">Смотреть</button>
+        <button class="btn-white" type="button" data-review="${f.id}">Оставить отзыв</button>
+      </div>
+    </article>`;
+}
+
+function visibleFilms() {
+  const q = $("search").value.trim().toLowerCase();
+  const genres = [...document.querySelectorAll("#genre-facets input:checked")].map((i) => i.value);
+  const minR = Number(document.querySelector('input[name="minrating"]:checked').value);
+  const list = state.films.filter((f) =>
+    (!genres.length || f.genres.some((g) => genres.includes(g))) &&
+    f.rating >= minR &&
+    (!q || f.title.toLowerCase().includes(q) || f.actors.some((a) => a.toLowerCase().includes(q)))
+  );
+  const mode = $("sort").value;
+  if (mode === "title") list.sort((a, b) => a.title.localeCompare(b.title, "ru"));
+  else list.sort((a, b) => (mode === "asc" ? a.rating - b.rating : b.rating - a.rating));
+  return list;
+}
+
+function renderRail() {
+  const top = [...state.films].sort((a, b) => b.rating - a.rating).slice(0, 6);
+  $("rail").innerHTML = top.map(cardHtml).join("");
+}
+
+function renderCatalog() {
+  const list = visibleFilms();
+  $("count").textContent = list.length ? `Найдено фильмов: ${list.length}` : "";
+  $("grid").innerHTML = list.length
+    ? list.map(cardHtml).join("")
+    : '<p class="empty">Ничего не найдено. Измените фильтры или запрос.</p>';
+}
+
+function renderGenres() {
+  const checked = new Set([...document.querySelectorAll("#genre-facets input:checked")].map((i) => i.value));
+  $("genre-facets").innerHTML = state.genres
+    .map((g) => `<label><input type="checkbox" value="${esc(g)}" ${checked.has(g) ? "checked" : ""}> ${esc(g)}</label>`).join("");
+  $("genre-links").innerHTML =
+    `<button type="button" data-genre="all">Все фильмы</button>` +
+    state.genres.map((g) => `<button type="button" data-genre="${esc(g)}">${esc(g)}</button>`).join("") +
+    `<span class="promo">Подписка бесплатно</span>`;
+}
+
+function renderReviewFilms() {
+  const current = $("review-film").value;
+  $("review-film").innerHTML = `<option value="">Выберите фильм</option>` +
+    state.films.map((f) => `<option value="${f.id}">${esc(f.title)}</option>`).join("");
+  $("review-film").value = current;
+}
+
+function renderReviews() {
+  $("reviews").innerHTML = state.reviews.length
+    ? state.reviews.map((r) => {
+        const film = state.films.find((f) => f.id === r.film_id);
+        return `<li>
+          <div class="head"><span>${esc(film ? film.title : "")}</span><span>Оценка ${r.rating} из 5</span><span>${esc(r.author)}</span></div>
+          <p>${esc(r.text)}</p>
+        </li>`;
+      }).join("")
+    : '<li class="note">Пока нет отзывов. Будьте первым.</li>';
+}
+
+function renderSubscription() {
+  $("sub-total").textContent = "Бесплатно";
+  if (state.sub) {
+    $("sub-detail").textContent = `Подписка активна до ${fmtDate(state.sub.ends_at)}. Отменить её можно в профиле.`;
+  } else {
+    const period = document.querySelector('input[name="period"]:checked').value;
+    $("sub-detail").textContent = period === "year"
+      ? "Подписка на 1 год без оплаты. Отменить её можно в профиле."
+      : "Подписка на 1 месяц без оплаты. Отменить её можно в профиле.";
+  }
+}
+
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString("ru-RU");
+}
+
+async function loadSubscription() {
+  state.sub = null;
+  if (state.user) {
+    const { data, error } = await sb.from("subscriptions")
+      .select("id,period,ends_at,status")
+      .eq("user_id", state.user.id)
+      .eq("status", "active")
+      .gt("ends_at", new Date().toISOString())
+      .order("ends_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!error) state.sub = data;
+  }
+  renderSubscription();
+}
+
+function renderProfileSub() {
+  const box = $("profile-sub");
+  if (state.sub) {
+    const label = state.sub.period === "year" ? "1 год" : "1 месяц";
+    box.innerHTML = `<p>Подписка на ${label}, активна до ${fmtDate(state.sub.ends_at)}.</p>
+      <div><button class="btn-white" type="button" id="cancel-sub">Отменить подписку</button></div>`;
+  } else {
+    box.innerHTML = `<p class="note">Подписки нет. Оформить её можно в блоке «Подписка» на главной странице.</p>`;
+  }
+}
+
+function openProfile() {
+  $("p-name").value = (state.profile && state.profile.name) || "";
+  setFieldError("p-name", "");
+  $("name-status").textContent = "";
+  $("sub-msg").textContent = "";
+  renderProfileSub();
+  if (!$("profile").open) $("profile").showModal();
+}
+
+async function cancelSubscription() {
+  if (!state.sub) return;
+  const { error } = await sb.from("subscriptions").update({ status: "cancelled" }).eq("id", state.sub.id);
+  if (error) { $("sub-msg").textContent = "Не удалось отменить: " + error.message; return; }
+  await loadSubscription();
+  renderProfileSub();
+  $("sub-msg").textContent = "Подписка отменена.";
+}
+
+async function uploadPoster(file) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `film-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await sb.storage.from("posters").upload(path, file, {
+    cacheControl: "3600",
+    contentType: file.type || "image/jpeg"
+  });
+  if (error) throw new Error(error.message);
+  return sb.storage.from("posters").getPublicUrl(path).data.publicUrl;
+}
+
+function renderAll() {
+  renderGenres();
+  renderRail();
+  renderCatalog();
+  renderReviewFilms();
+  renderReviews();
+}
+
+function renderAccount() {
+  const acct = $("acct");
+  if (state.user) {
+    acct.dataset.state = "user";
+    $("hello").textContent = `Привет, ${displayName()}`;
+  } else {
+    acct.dataset.state = "guest";
+    $("hello").textContent = "";
+  }
+}
+
+/* ============================================================
+   ВХОД И РЕГИСТРАЦИЯ (Supabase Auth)
+   ============================================================ */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function authErrorText(err) {
+  const m = (err.message || "").toLowerCase();
+  if (m.includes("invalid login")) return "Неверный email или пароль.";
+  if (m.includes("already registered") || m.includes("already been registered")) return "Такой email уже зарегистрирован.";
+  if (m.includes("password")) return "Пароль не подходит к требованиям сервера.";
+  if (m.includes("email")) return "Проверьте email.";
+  return err.message;
+}
+
+async function refreshSession() {
+  const { data } = await sb.auth.getSession();
+  state.user = data.session ? data.session.user : null;
+  state.profile = null;
+  if (state.user) {
+    const { data: p } = await sb.from("profiles").select("id,name,role").eq("id", state.user.id).maybeSingle();
+    state.profile = p;
+  }
+  renderAccount();
+  await loadSubscription();
+}
+
+function switchTab(name) {
+  const isLogin = name === "login";
+  $("tab-login").setAttribute("aria-selected", String(isLogin));
+  $("tab-register").setAttribute("aria-selected", String(!isLogin));
+  $("form-login").hidden = !isLogin;
+  $("form-register").hidden = isLogin;
+  $("auth-title").textContent = isLogin ? "Вход в аккаунт" : "Создать аккаунт";
+}
+
+function openAuth(tab) {
+  switchTab(tab);
+  if (!$("auth").open) $("auth").showModal();
+}
+
+function clearAuthErrors() {
+  document.querySelectorAll("#auth .err").forEach((el) => (el.textContent = ""));
+  document.querySelectorAll("#auth input").forEach((el) => el.setAttribute("aria-invalid", "false"));
+}
+
+function validateRegister(d) {
+  const e = {};
+  if (d.name.trim().length < 2) e["r-name"] = "Введите имя (от 2 символов).";
+  if (!EMAIL_RE.test(d.email.trim())) e["r-email"] = "Введите корректный email.";
+  if (d.password.length < 8 || !/[A-Za-zА-Яа-яЁё]/.test(d.password) || !/\d/.test(d.password)) {
+    e["r-password"] = "Пароль: не менее 8 символов, есть буквы и цифры.";
+  }
+  if (d.password2 !== d.password) e["r-password2"] = "Пароли не совпадают.";
+  if (!d.agree) e["r-agree"] = "Примите условия, чтобы продолжить.";
+  return e;
+}
+
+function validateLogin(d) {
+  const e = {};
+  if (!EMAIL_RE.test(d.email.trim())) e["l-email"] = "Введите корректный email.";
+  if (!d.password) e["l-password"] = "Введите пароль.";
+  return e;
+}
+
+/* ============================================================
+   РАСЧЁТЫ ПОДПИСКИ И ОТЗЫВА
+   ============================================================ */
+function validateReview(filmId, rawRating, text) {
+  const errors = {};
+  const rating = rawRating.trim() === "" ? NaN : Number(rawRating);
+  if (!filmId) errors["review-film"] = "Выберите фильм.";
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) errors["review-rating"] = "Оценка — целое число от 1 до 5.";
+  if (text.length < 10) errors["review-text"] = "Отзыв должен быть не короче 10 символов.";
+  return { errors, rating };
+}
+
+/* ============================================================
+   АДМИН-ПАНЕЛЬ
+   ============================================================ */
+const ADMIN_CODE = "adminpanel";
+
+function checkAdminCode() {
+  if ($("search").value.trim().toLowerCase() !== ADMIN_CODE) return false;
+  $("search").value = "";
+  openAdmin();
+  return true;
+}
+
+function openAdmin() {
+  const admin = isAdmin();
+  $("admin-denied").hidden = admin;
+  $("admin-body").hidden = !admin;
+  $("admin-status").textContent = "";
+  setAdminTab("films");
+  if (!$("admin").open) $("admin").showModal();
+}
+
+function setAdminTab(name) {
+  adminTab = name;
+  document.querySelectorAll("[data-atab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.atab === name)));
+  document.querySelectorAll(".apanel").forEach((p) => { p.hidden = p.id !== "apanel-" + name; });
+  renderAdminTab(name);
+}
+
+function renderAdminTab(name) {
+  if (!isAdmin()) return;
+  if (name === "films") renderAdminFilms();
+  if (name === "reviews") loadAdminReviews();
+  if (name === "users") loadAdminUsers();
+  if (name === "stats") loadAdminStats();
+}
+
+function renderAdminFilms() {
+  $("admin-films").innerHTML = state.films.length
+    ? state.films.map((f) => `<tr>
+        <td>${esc(f.title)}</td>
+        <td>${f.year}</td>
+        <td>${esc(f.genres.join(", "))}</td>
+        <td>${f.votes ? fmtRating(f.rating) : "—"}</td>
+        <td>${f.votes}</td>
+        <td><button class="link-btn" type="button" data-cover="${f.id}">Обложка</button> · <button class="link-btn danger" type="button" data-del-film="${f.id}">Удалить</button></td>
+      </tr>`).join("")
+    : '<tr><td colspan="6" class="note">Фильмов нет.</td></tr>';
+}
+
+async function loadAdminReviews() {
+  const { data, error } = await sb.from("reviews")
+    .select("id,rating,text,films(title),profiles(name)")
+    .order("created_at", { ascending: false });
+  if (error) { $("admin-status").textContent = "Не удалось загрузить отзывы: " + error.message; return; }
+  $("admin-reviews").innerHTML = data.length
+    ? data.map((r) => `<tr>
+        <td>${esc(r.films ? r.films.title : "—")}</td>
+        <td>${r.rating}</td>
+        <td>${esc(r.profiles ? r.profiles.name : "—")}</td>
+        <td>${esc(r.text)}</td>
+        <td><button class="link-btn danger" type="button" data-del-review="${r.id}">Удалить</button></td>
+      </tr>`).join("")
+    : '<tr><td colspan="5" class="note">Отзывов нет.</td></tr>';
+}
+
+async function loadAdminUsers() {
+  const { data, error } = await sb.from("profiles").select("id,name,role,created_at").order("created_at");
+  if (error) { $("admin-status").textContent = "Не удалось загрузить пользователей: " + error.message; return; }
+  $("admin-users").innerHTML = data.length
+    ? data.map((u) => `<tr>
+        <td>${esc(u.name)}</td>
+        <td>${esc(u.role)}</td>
+        <td>${new Date(u.created_at).toLocaleDateString("ru-RU")}</td>
+      </tr>`).join("")
+    : '<tr><td colspan="3" class="note">Пользователей нет.</td></tr>';
+}
+
+async function loadAdminStats() {
+  const count = async (table) => {
+    const { count } = await sb.from(table).select("*", { count: "exact", head: true });
+    return count ?? 0;
+  };
+  const [films, reviews, users, subs, ratingRows] = await Promise.all([
+    count("films"), count("reviews"), count("profiles"), count("subscriptions"),
+    sb.from("reviews").select("rating")
+  ]);
+  const rs = ratingRows.data || [];
+  const avg = rs.length ? rs.reduce((s, r) => s + r.rating, 0) / rs.length : 0;
+  const items = [
+    ["Фильмов", films],
+    ["Отзывов", reviews],
+    ["Средний рейтинг", rs.length ? fmtRating(avg) : "—"],
+    ["Пользователей", users],
+    ["Подписок", subs]
+  ];
+  $("admin-stats").innerHTML = items
+    .map(([label, value]) => `<div class="stat"><span>${label}</span><strong>${value}</strong></div>`).join("");
+}
+
+async function adminDelete(btn) {
+  if (btn.dataset.delFilm !== undefined) {
+    const { error } = await sb.from("films").delete().eq("id", Number(btn.dataset.delFilm));
+    $("admin-status").textContent = error ? "Не удалось удалить: " + error.message : "Фильм удалён вместе с отзывами.";
+  } else if (btn.dataset.delReview !== undefined) {
+    const { error } = await sb.from("reviews").delete().eq("id", Number(btn.dataset.delReview));
+    $("admin-status").textContent = error ? "Не удалось удалить: " + error.message : "Отзыв удалён.";
+  }
+  await refreshCatalog();
+}
+
+async function addFilm(e) {
+  e.preventDefault();
+  const ids = ["f-title", "f-year", "f-genres", "f-desc"];
+  clearErrors(ids);
+  const title = $("f-title").value.trim();
+  const year = Number($("f-year").value);
+  const genres = $("f-genres").value.split(",").map((s) => s.trim()).filter(Boolean);
+  const actors = $("f-actors").value.split(",").map((s) => s.trim()).filter(Boolean);
+  const desc = $("f-desc").value.trim();
+
+  const errors = {};
+  if (title.length < 2) errors["f-title"] = "Введите название (от 2 символов).";
+  if (!Number.isInteger(year) || year < 1900 || year > 2030) errors["f-year"] = "Год — от 1900 до 2030.";
+  if (!genres.length) errors["f-genres"] = "Укажите хотя бы один жанр.";
+  if (desc.length < 10) errors["f-desc"] = "Описание не короче 10 символов.";
+  applyErrors(errors);
+  if (Object.keys(errors).length) { $("admin-status").textContent = "Исправьте отмеченные поля."; return; }
+
+  const { data: film, error } = await sb.from("films").insert({ title, year, description: desc }).select("id").single();
+  if (error) {
+    $("admin-status").textContent = error.code === "23505" ? "Такой фильм уже есть." : "Не удалось добавить: " + error.message;
+    return;
+  }
+
+  const coverFile = $("f-cover").files[0];
+  if (coverFile) {
+    try {
+      const url = await uploadPoster(coverFile);
+      await sb.from("films").update({ poster_url: url }).eq("id", film.id);
+    } catch (err) {
+      $("admin-status").textContent = "Фильм добавлен, но обложка не загрузилась: " + err.message;
+    }
+  }
+
+  const { data: gs, error: gErr } = await sb.from("genres").upsert(genres.map((name) => ({ name })), { onConflict: "name" }).select("id");
+  if (gErr) { $("admin-status").textContent = "Фильм добавлен, но жанры не сохранились: " + gErr.message; return; }
+  await sb.from("film_genres").insert(gs.map((g) => ({ film_id: film.id, genre_id: g.id })));
+
+  if (actors.length) {
+    const { data: as, error: aErr } = await sb.from("actors").upsert(actors.map((full_name) => ({ full_name })), { onConflict: "full_name" }).select("id");
+    if (aErr) { $("admin-status").textContent = "Фильм добавлен, но актёры не сохранились: " + aErr.message; return; }
+    await sb.from("film_actors").insert(as.map((a) => ({ film_id: film.id, actor_id: a.id })));
+  }
+
+  $("film-form").reset();
+  $("admin-status").textContent = `Фильм «${title}» добавлен.`;
+  await refreshCatalog();
+}
+
+/* ============================================================
+   ЗАПУСК И СОБЫТИЯ
+   ============================================================ */
+async function init() {
+  setGlobalStatus("Загрузка каталога…");
+  try {
+    await loadCatalog();
+    setGlobalStatus("");
+  } catch (err) {
+    setGlobalStatus("Не удалось загрузить каталог: " + err.message);
+  }
+  renderAll();
+  renderSubscription();
+
+  await refreshSession();
+  sb.auth.onAuthStateChange(() => setTimeout(refreshSession, 0));
+
+  // поиск и админ-код
+  $("search").addEventListener("input", () => { if (!checkAdminCode()) renderCatalog(); });
+  $("search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (checkAdminCode()) return;
+    renderCatalog();
+    $("catalog").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // фильтры
+  document.addEventListener("change", (e) => {
+    if (e.target.matches('#genre-facets input, input[name="minrating"]')) renderCatalog();
+  });
+  $("sort").addEventListener("change", renderCatalog);
+  $("reset-filters").addEventListener("click", () => {
+    document.querySelectorAll("#genre-facets input").forEach((i) => (i.checked = false));
+    document.querySelector('input[name="minrating"][value="0"]').checked = true;
+    $("search").value = "";
+    renderCatalog();
+  });
+
+  // полоса разделов
+  $("genre-links").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-genre]");
+    if (!btn) return;
+    const genre = btn.dataset.genre;
+    document.querySelectorAll("#genre-facets input").forEach((i) => (i.checked = genre !== "all" && i.value === genre));
+    renderCatalog();
+    $("catalog").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  $("rail-prev").addEventListener("click", () => $("rail").scrollBy({ left: -230, behavior: "smooth" }));
+  $("rail-next").addEventListener("click", () => $("rail").scrollBy({ left: 230, behavior: "smooth" }));
+
+  // кнопки на карточках
+  document.addEventListener("click", async (e) => {
+    const watch = e.target.closest("[data-watch]");
+    if (watch) {
+      if (!state.user) { setGlobalStatus("Чтобы смотреть фильмы, войдите в аккаунт."); openAuth("login"); return; }
+      const id = Number(watch.dataset.watch);
+      const film = state.films.find((f) => f.id === id);
+      const { error } = await sb.from("views").insert({ user_id: state.user.id, film_id: id });
+      setGlobalStatus(error ? "Не удалось записать просмотр: " + error.message : `Приятного просмотра: «${film.title}».`);
+      return;
+    }
+    const review = e.target.closest("[data-review]");
+    if (review) {
+      $("review-film").value = review.dataset.review;
+      $("review-form").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("review-rating").focus({ preventScroll: true });
+    }
+  });
+
+  // вход и выход
+  $("open-login").addEventListener("click", () => openAuth("login"));
+  $("logout").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    setGlobalStatus("Вы вышли из аккаунта.");
+  });
+  $("auth-close").addEventListener("click", () => $("auth").close());
+  document.querySelectorAll(".tabs [data-tab]").forEach((btn) =>
+    btn.addEventListener("click", () => { clearAuthErrors(); switchTab(btn.dataset.tab); }));
+
+  $("form-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearAuthErrors();
+    const email = $("l-email").value.trim();
+    const password = $("l-password").value;
+    const errors = validateLogin({ email, password });
+    if (Object.keys(errors).length) { applyErrors(errors); return; }
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { $("e-l-form").textContent = authErrorText(error); return; }
+    $("form-login").reset();
+    $("auth").close();
+    await refreshSession();
+    setGlobalStatus(`Вы вошли как ${displayName()}.`);
+  });
+
+  $("form-register").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearAuthErrors();
+    const data = {
+      name: $("r-name").value.trim(),
+      email: $("r-email").value.trim(),
+      password: $("r-password").value,
+      password2: $("r-password2").value,
+      agree: $("r-agree").checked
+    };
+    const errors = validateRegister(data);
+    if (!EMAIL_RE.test(data.email)) errors["r-email"] = errors["r-email"] || "Введите корректный email.";
+    if (Object.keys(errors).length) { applyErrors(errors); return; }
+
+    const { data: res, error } = await sb.auth.signUp({
+      email: data.email,
+      password: data.password,
+      options: { data: { name: data.name } }
+    });
+    if (error) { $("e-r-form").textContent = authErrorText(error); return; }
+    $("form-register").reset();
+    $("auth").close();
+    if (res.session) {
+      await refreshSession();
+      setGlobalStatus(`Аккаунт создан. Добро пожаловать, ${data.name}!`);
+    } else {
+      setGlobalStatus("Аккаунт создан. Если включено подтверждение почты, проверьте письмо и войдите.");
+    }
+  });
+
+  // отзывы
+  $("review-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!state.user) {
+      $("review-status").textContent = "Чтобы оставить отзыв, войдите в аккаунт.";
+      openAuth("login");
+      return;
+    }
+    const filmId = Number($("review-film").value) || null;
+    const text = $("review-text").value.trim();
+    const { errors, rating } = validateReview(filmId, $("review-rating").value, text);
+    clearErrors(["review-film", "review-rating", "review-text"]);
+    applyErrors(errors);
+    if (Object.keys(errors).length) {
+      $("review-status").textContent = "Исправьте отмеченные поля.";
+      $(Object.keys(errors)[0]).focus();
+      return;
+    }
+    const { error } = await sb.from("reviews").insert({ film_id: filmId, user_id: state.user.id, rating, text });
+    if (error) {
+      $("review-status").textContent = error.code === "23505"
+        ? "Вы уже оставляли отзыв на этот фильм."
+        : "Не удалось сохранить отзыв: " + error.message;
+      return;
+    }
+    $("review-form").reset();
+    $("review-status").textContent = "Спасибо, отзыв сохранён.";
+    await refreshCatalog();
+  });
+
+  // подписка
+  document.querySelectorAll('input[name="period"]').forEach((el) => el.addEventListener("change", renderSubscription));
+  $("subscribe").addEventListener("click", async () => {
+    if (!state.user) {
+      setGlobalStatus("Чтобы оформить подписку, войдите в аккаунт.");
+      openAuth("register");
+      return;
+    }
+    if (state.sub) {
+      setGlobalStatus(`У вас уже есть активная подписка до ${fmtDate(state.sub.ends_at)}.`);
+      return;
+    }
+    const period = document.querySelector('input[name="period"]:checked').value;
+    const ends = new Date();
+    if (period === "year") ends.setFullYear(ends.getFullYear() + 1);
+    else ends.setMonth(ends.getMonth() + 1);
+    const { error } = await sb.from("subscriptions").insert({
+      user_id: state.user.id, period, price: 0, ends_at: ends.toISOString()
+    });
+    if (error) { setGlobalStatus("Не удалось оформить подписку: " + error.message); return; }
+    await loadSubscription();
+    setGlobalStatus("Подписка оформлена бесплатно.");
+  });
+
+  // профиль
+  $("open-profile").addEventListener("click", openProfile);
+  $("profile-close").addEventListener("click", () => $("profile").close());
+  $("profile").addEventListener("click", (e) => {
+    if (e.target.closest("#cancel-sub")) cancelSubscription();
+  });
+  $("name-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setFieldError("p-name", "");
+    const name = $("p-name").value.trim();
+    if (name.length < 2) { setFieldError("p-name", "Имя от 2 символов."); return; }
+    const { error } = await sb.from("profiles").update({ name }).eq("id", state.user.id);
+    if (error) { $("name-status").textContent = "Не удалось сохранить: " + error.message; return; }
+    await refreshSession();
+    $("name-status").textContent = "Имя сохранено.";
+  });
+
+  // админ-панель
+  $("admin-close").addEventListener("click", () => $("admin").close());
+  $("cover-input").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file || !coverTargetId) return;
+    const id = coverTargetId;
+    coverTargetId = null;
+    try {
+      const url = await uploadPoster(file);
+      const { error } = await sb.from("films").update({ poster_url: url }).eq("id", id);
+      if (error) throw new Error(error.message);
+      $("admin-status").textContent = "Обложка обновлена.";
+      await refreshCatalog();
+    } catch (err) {
+      $("admin-status").textContent = "Не удалось загрузить обложку: " + err.message;
+    }
+  });
+  document.querySelectorAll("[data-atab]").forEach((b) =>
+    b.addEventListener("click", () => setAdminTab(b.dataset.atab)));
+  $("film-form").addEventListener("submit", addFilm);
+  $("admin").addEventListener("click", async (e) => {
+    const cover = e.target.closest("[data-cover]");
+    if (cover) {
+      coverTargetId = Number(cover.dataset.cover);
+      $("cover-input").click();
+      return;
+    }
+    const btn = e.target.closest("[data-del-film],[data-del-review]");
+    if (!btn) return;
+    // первое нажатие просит подтверждения, второе выполняет удаление
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = "1";
+      btn.textContent = "Подтвердить";
+      return;
+    }
+    await adminDelete(btn);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
