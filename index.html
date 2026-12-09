@@ -80,7 +80,7 @@ button:disabled { opacity: .5; cursor: default; }
 .acct .link-btn { color: #fff; font-weight: 700; }
 .acct .link-btn:hover { color: var(--search-btn); }
 .acct .hello { font-size: 13px; color: #ddd; }
-.acct[data-state="guest"] .hello, .acct[data-state="guest"] #logout { display: none; }
+.acct[data-state="guest"] .hello, .acct[data-state="guest"] #logout, .acct[data-state="guest"] #open-profile { display: none; }
 .acct[data-state="user"] #open-login { display: none; }
 
 /* полоса разделов */
@@ -123,7 +123,8 @@ button:disabled { opacity: .5; cursor: default; }
 /* карточка */
 .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; min-width: 0; gap: 8px; transition: box-shadow .15s; }
 .card:hover { box-shadow: 0 2px 8px rgba(15,17,17,.15); }
-.poster { aspect-ratio: 2 / 3; max-width: 100%; border-radius: 4px; display: grid; place-items: center; background: linear-gradient(160deg, hsl(var(--h, 210) 45% 42%), hsl(var(--h, 210) 55% 16%)); color: #fff; }
+.poster { aspect-ratio: 2 / 3; max-width: 100%; border-radius: 4px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(160deg, hsl(var(--h, 210) 45% 42%), hsl(var(--h, 210) 55% 16%)); color: #fff; }
+.poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .poster span { font: 700 44px/1 Georgia, "Times New Roman", serif; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
 .card-title { font-size: 15px; line-height: 1.3; }
 .stars { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
@@ -200,6 +201,7 @@ dialog::backdrop { background: rgba(15,17,17,.55); }
     <div class="acct" id="acct" data-state="guest">
       <span class="hello" id="hello"></span>
       <button class="link-btn" id="open-login" type="button">Войти или зарегистрироваться</button>
+      <button class="link-btn" id="open-profile" type="button">Профиль</button>
       <button class="link-btn" id="logout" type="button">Выйти</button>
     </div>
   </div>
@@ -295,16 +297,16 @@ dialog::backdrop { background: rgba(15,17,17,.55); }
         <fieldset style="border:0;padding:0;margin:0;min-width:0">
           <legend class="sr-only">Период подписки</legend>
           <div class="radios">
-            <label><input type="radio" name="period" value="month" checked> Месяц</label>
-            <label><input type="radio" name="period" value="year"> Год со скидкой 20%</label>
+            <label><input type="radio" name="period" value="month" checked> 1 месяц</label>
+            <label><input type="radio" name="period" value="year"> 1 год</label>
           </div>
         </fieldset>
         <div>
-          <div class="price" id="sub-total" aria-live="polite"></div>
+          <div class="price" id="sub-total" aria-live="polite">Бесплатно</div>
           <p class="note" id="sub-detail"></p>
         </div>
-        <p class="note">Неограниченный просмотр каталога на всех устройствах. Годовая подписка оплачивается сразу за 12 месяцев.</p>
-        <div><button class="btn-yellow" type="button" id="subscribe">Оформить подписку</button></div>
+        <p class="note">Подписка бесплатная, оплата не нужна. Она действует выбранный срок, а отменить её можно в профиле.</p>
+        <div><button class="btn-yellow" type="button" id="subscribe">Подтвердить подписку бесплатно</button></div>
       </div>
     </section>
   </div>
@@ -370,6 +372,27 @@ dialog::backdrop { background: rgba(15,17,17,.55); }
   </div>
 </dialog>
 
+<dialog id="profile" aria-labelledby="profile-title">
+  <div class="dlg-head">
+    <h2 id="profile-title">Профиль</h2>
+    <button class="close" type="button" id="profile-close" aria-label="Закрыть">×</button>
+  </div>
+  <div class="dlg-body">
+    <form class="form" id="name-form" novalidate>
+      <div class="field">
+        <label for="p-name">Имя</label>
+        <input id="p-name" type="text">
+        <span class="err" id="e-p-name"></span>
+      </div>
+      <div><button class="btn-yellow" type="submit">Сохранить имя</button></div>
+      <p class="status" id="name-status" role="status" aria-live="polite"></p>
+    </form>
+    <h3>Подписка</h3>
+    <div class="form" id="profile-sub"></div>
+    <p class="status" id="sub-msg" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
 <dialog id="admin" aria-labelledby="admin-title">
   <div class="dlg-head">
     <h2 id="admin-title">Админ-панель</h2>
@@ -385,6 +408,7 @@ dialog::backdrop { background: rgba(15,17,17,.55); }
         <button type="button" role="tab" data-atab="stats" aria-selected="false">Статистика</button>
       </div>
       <p class="status" id="admin-status" role="status" aria-live="polite"></p>
+      <input type="file" id="cover-input" accept="image/*" hidden>
 
       <div class="apanel" id="apanel-films">
         <div class="table-wrap">
@@ -418,6 +442,10 @@ dialog::backdrop { background: rgba(15,17,17,.55); }
             <label for="f-desc">Описание (не короче 10 символов)</label>
             <textarea id="f-desc"></textarea>
             <span class="err" id="e-f-desc"></span>
+          </div>
+          <div class="field">
+            <label for="f-cover">Обложка (необязательно, картинка)</label>
+            <input id="f-cover" type="file" accept="image/*">
           </div>
           <div><button class="btn-yellow" type="submit">Добавить фильм</button></div>
         </form>
@@ -457,8 +485,8 @@ const SUPABASE_URL = "https://kmudilkqxsolpwikqzst.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImttdWRpbGtxeHNvbHB3aWtxenN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MDY3MDUsImV4cCI6MjExMjM4MjcwNX0.qnK25rgYzkI_vQ6kdWtr3wVaBw0lO2c51nV2yxMfevg";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const PLAN = { monthly: 2990, yearDiscount: 0.2 };
-const state = { films: [], genres: [], reviews: [], user: null, profile: null };
+const state = { films: [], genres: [], reviews: [], user: null, profile: null, sub: null };
+let coverTargetId = null;
 let adminTab = "films";
 
 /* ============================================================
@@ -490,20 +518,13 @@ function setFieldError(id, msg) {
 function clearErrors(ids) { ids.forEach((id) => setFieldError(id, "")); }
 function applyErrors(errors) { Object.entries(errors).forEach(([id, msg]) => setFieldError(id, msg)); }
 function setGlobalStatus(msg) { $("global-status").textContent = msg; }
-function subscriptionPrice(period) {
-  if (period === "year") {
-    const total = Math.round(PLAN.monthly * 12 * (1 - PLAN.yearDiscount));
-    return { total, perMonth: Math.round(total / 12), saving: PLAN.monthly * 12 - total };
-  }
-  return { total: PLAN.monthly, perMonth: PLAN.monthly, saving: 0 };
-}
 
 /* ============================================================
    ДАННЫЕ ИЗ БАЗЫ
    ============================================================ */
 async function loadCatalog() {
   const [films, ratings, genres, reviews] = await Promise.all([
-    sb.from("films").select("id,title,year,description,film_genres(genres(name)),film_actors(actors(full_name))").order("title"),
+    sb.from("films").select("id,title,year,description,poster_url,film_genres(genres(name)),film_actors(actors(full_name))").order("title"),
     sb.from("film_ratings").select("film_id,rating,votes"),
     sb.from("genres").select("name").order("name"),
     sb.from("review_feed").select("id,film_id,rating,text,author,created_at").order("created_at", { ascending: false }).limit(20)
@@ -519,6 +540,7 @@ async function loadCatalog() {
       title: f.title,
       year: f.year,
       desc: f.description,
+      poster: f.poster_url,
       genres: f.film_genres.map((x) => x.genres.name),
       actors: f.film_actors.map((x) => x.actors.full_name),
       rating: r ? Number(r.rating) : 0,
@@ -548,7 +570,9 @@ function cardHtml(f) {
   const rated = f.votes > 0;
   return `
     <article class="card">
-      <div class="poster" style="--h:${f.hue}" aria-hidden="true"><span>${esc(f.title.charAt(0))}</span></div>
+      <div class="poster" style="--h:${f.hue}" aria-hidden="true">${f.poster
+        ? `<img src="${esc(f.poster)}" alt="">`
+        : `<span>${esc(f.title.charAt(0))}</span>`}</div>
       <h3 class="card-title">${esc(f.title)}</h3>
       <div class="stars">${rated
         ? `${starsHtml(f.rating)}<span class="n">${fmtRating(f.rating)}</span><span>(${f.votes})</span>`
@@ -598,7 +622,7 @@ function renderGenres() {
   $("genre-links").innerHTML =
     `<button type="button" data-genre="all">Все фильмы</button>` +
     state.genres.map((g) => `<button type="button" data-genre="${esc(g)}">${esc(g)}</button>`).join("") +
-    `<span class="promo">Подписка от ${fmtMoney(PLAN.monthly)} в месяц</span>`;
+    `<span class="promo">Подписка бесплатно</span>`;
 }
 
 function renderReviewFilms() {
@@ -621,12 +645,75 @@ function renderReviews() {
 }
 
 function renderSubscription() {
-  const period = document.querySelector('input[name="period"]:checked').value;
-  const p = subscriptionPrice(period);
-  $("sub-total").innerHTML = `${fmtMoney(p.total)} <small>${period === "year" ? "за год" : "в месяц"}</small>`;
-  $("sub-detail").textContent = period === "year"
-    ? `Это ${fmtMoney(p.perMonth)} в месяц. Экономия ${fmtMoney(p.saving)} в год.`
-    : `За год по месячному тарифу выйдет ${fmtMoney(PLAN.monthly * 12)}.`;
+  $("sub-total").textContent = "Бесплатно";
+  if (state.sub) {
+    $("sub-detail").textContent = `Подписка активна до ${fmtDate(state.sub.ends_at)}. Отменить её можно в профиле.`;
+  } else {
+    const period = document.querySelector('input[name="period"]:checked').value;
+    $("sub-detail").textContent = period === "year"
+      ? "Подписка на 1 год без оплаты. Отменить её можно в профиле."
+      : "Подписка на 1 месяц без оплаты. Отменить её можно в профиле.";
+  }
+}
+
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString("ru-RU");
+}
+
+async function loadSubscription() {
+  state.sub = null;
+  if (state.user) {
+    const { data, error } = await sb.from("subscriptions")
+      .select("id,period,ends_at,status")
+      .eq("user_id", state.user.id)
+      .eq("status", "active")
+      .gt("ends_at", new Date().toISOString())
+      .order("ends_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!error) state.sub = data;
+  }
+  renderSubscription();
+}
+
+function renderProfileSub() {
+  const box = $("profile-sub");
+  if (state.sub) {
+    const label = state.sub.period === "year" ? "1 год" : "1 месяц";
+    box.innerHTML = `<p>Подписка на ${label}, активна до ${fmtDate(state.sub.ends_at)}.</p>
+      <div><button class="btn-white" type="button" id="cancel-sub">Отменить подписку</button></div>`;
+  } else {
+    box.innerHTML = `<p class="note">Подписки нет. Оформить её можно в блоке «Подписка» на главной странице.</p>`;
+  }
+}
+
+function openProfile() {
+  $("p-name").value = (state.profile && state.profile.name) || "";
+  setFieldError("p-name", "");
+  $("name-status").textContent = "";
+  $("sub-msg").textContent = "";
+  renderProfileSub();
+  if (!$("profile").open) $("profile").showModal();
+}
+
+async function cancelSubscription() {
+  if (!state.sub) return;
+  const { error } = await sb.from("subscriptions").update({ status: "cancelled" }).eq("id", state.sub.id);
+  if (error) { $("sub-msg").textContent = "Не удалось отменить: " + error.message; return; }
+  await loadSubscription();
+  renderProfileSub();
+  $("sub-msg").textContent = "Подписка отменена.";
+}
+
+async function uploadPoster(file) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `film-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await sb.storage.from("posters").upload(path, file, {
+    cacheControl: "3600",
+    contentType: file.type || "image/jpeg"
+  });
+  if (error) throw new Error(error.message);
+  return sb.storage.from("posters").getPublicUrl(path).data.publicUrl;
 }
 
 function renderAll() {
@@ -671,6 +758,7 @@ async function refreshSession() {
     state.profile = p;
   }
   renderAccount();
+  await loadSubscription();
 }
 
 function switchTab(name) {
@@ -767,7 +855,7 @@ function renderAdminFilms() {
         <td>${esc(f.genres.join(", "))}</td>
         <td>${f.votes ? fmtRating(f.rating) : "—"}</td>
         <td>${f.votes}</td>
-        <td><button class="link-btn danger" type="button" data-del-film="${f.id}">Удалить</button></td>
+        <td><button class="link-btn" type="button" data-cover="${f.id}">Обложка</button> · <button class="link-btn danger" type="button" data-del-film="${f.id}">Удалить</button></td>
       </tr>`).join("")
     : '<tr><td colspan="6" class="note">Фильмов нет.</td></tr>';
 }
@@ -855,6 +943,16 @@ async function addFilm(e) {
   if (error) {
     $("admin-status").textContent = error.code === "23505" ? "Такой фильм уже есть." : "Не удалось добавить: " + error.message;
     return;
+  }
+
+  const coverFile = $("f-cover").files[0];
+  if (coverFile) {
+    try {
+      const url = await uploadPoster(coverFile);
+      await sb.from("films").update({ poster_url: url }).eq("id", film.id);
+    } catch (err) {
+      $("admin-status").textContent = "Фильм добавлен, но обложка не загрузилась: " + err.message;
+    }
   }
 
   const { data: gs, error: gErr } = await sb.from("genres").upsert(genres.map((name) => ({ name })), { onConflict: "name" }).select("id");
@@ -1035,25 +1133,67 @@ async function init() {
       openAuth("register");
       return;
     }
+    if (state.sub) {
+      setGlobalStatus(`У вас уже есть активная подписка до ${fmtDate(state.sub.ends_at)}.`);
+      return;
+    }
     const period = document.querySelector('input[name="period"]:checked').value;
-    const p = subscriptionPrice(period);
     const ends = new Date();
     if (period === "year") ends.setFullYear(ends.getFullYear() + 1);
     else ends.setMonth(ends.getMonth() + 1);
     const { error } = await sb.from("subscriptions").insert({
-      user_id: state.user.id, period, price: p.total, ends_at: ends.toISOString()
+      user_id: state.user.id, period, price: 0, ends_at: ends.toISOString()
     });
-    setGlobalStatus(error
-      ? "Не удалось оформить подписку: " + error.message
-      : "Подписка оформлена. Оплата пока не подключена.");
+    if (error) { setGlobalStatus("Не удалось оформить подписку: " + error.message); return; }
+    await loadSubscription();
+    setGlobalStatus("Подписка оформлена бесплатно.");
+  });
+
+  // профиль
+  $("open-profile").addEventListener("click", openProfile);
+  $("profile-close").addEventListener("click", () => $("profile").close());
+  $("profile").addEventListener("click", (e) => {
+    if (e.target.closest("#cancel-sub")) cancelSubscription();
+  });
+  $("name-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setFieldError("p-name", "");
+    const name = $("p-name").value.trim();
+    if (name.length < 2) { setFieldError("p-name", "Имя от 2 символов."); return; }
+    const { error } = await sb.from("profiles").update({ name }).eq("id", state.user.id);
+    if (error) { $("name-status").textContent = "Не удалось сохранить: " + error.message; return; }
+    await refreshSession();
+    $("name-status").textContent = "Имя сохранено.";
   });
 
   // админ-панель
   $("admin-close").addEventListener("click", () => $("admin").close());
+  $("cover-input").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file || !coverTargetId) return;
+    const id = coverTargetId;
+    coverTargetId = null;
+    try {
+      const url = await uploadPoster(file);
+      const { error } = await sb.from("films").update({ poster_url: url }).eq("id", id);
+      if (error) throw new Error(error.message);
+      $("admin-status").textContent = "Обложка обновлена.";
+      await refreshCatalog();
+    } catch (err) {
+      $("admin-status").textContent = "Не удалось загрузить обложку: " + err.message;
+    }
+  });
   document.querySelectorAll("[data-atab]").forEach((b) =>
     b.addEventListener("click", () => setAdminTab(b.dataset.atab)));
   $("film-form").addEventListener("submit", addFilm);
   $("admin").addEventListener("click", async (e) => {
+    const cover = e.target.closest("[data-cover]");
+    if (cover) {
+      coverTargetId = Number(cover.dataset.cover);
+      $("cover-input").click();
+      return;
+    }
     const btn = e.target.closest("[data-del-film],[data-del-review]");
     if (!btn) return;
     // первое нажатие просит подтверждения, второе выполняет удаление
